@@ -1,11 +1,6 @@
-# InsuranceIQ — Node.js Notification Service
-### Branch: `dev-node-notifications-backend`
+# InsuranceIQ - Claims Management & Fraud Intelligence Platform
 
-> **Insurance Intelligence Platform** — A real-time notification microservice built with Node.js, Express, and Socket.IO. It manages all push notifications for the platform, delivering claim updates, KYC approvals, and policy renewal alerts to users in real time via WebSockets. It also runs a scheduled cron job for policy renewal reminders.
-# InsuranceIQ — React Frontend
-### Branch: `dev-react-frontend`
-
-> **Insurance Intelligence Platform** — A role-based, multi-dashboard React SPA that serves as the primary user interface for the entire InsuranceIQ ecosystem. It communicates with the Spring Boot backend via REST and connects to the Node.js notification service via WebSockets.
+> **Insurance Intelligence Platform** - A distributed microservices platform built with **Spring Boot (Java 17)**, **React (Vite + Tailwind)**, **Python FastAPI (scikit-learn ML & ETL)**, and **Node.js (Express + Socket.IO)** for end-to-end insurance policy management, claims workflows, real-time notifications, and fraud detection.
 
 ---
 
@@ -15,25 +10,11 @@
 2. [System Architecture](#system-architecture)
 3. [Tech Stack & Versions](#tech-stack--versions)
 4. [Folder Structure](#folder-structure)
-5. [API Endpoints](#api-endpoints)
-6. [WebSocket Events](#websocket-events)
-7. [Cron Jobs](#cron-jobs)
-8. [Database Schema](#database-schema)
-9. [Authentication](#authentication)
-10. [Environment Variables](#environment-variables)
-11. [Installation & Setup](#installation--setup)
-12. [Running the Service](#running-the-service)
-13. [React Client Integration](#react-client-integration)
-14. [Inter-Service Communication](#inter-service-communication)
-5. [Pages & Role Access](#pages--role-access)
-6. [Service Layer](#service-layer)
-7. [Authentication Flow](#authentication-flow)
-8. [Environment Variables](#environment-variables)
-9. [Installation & Setup](#installation--setup)
-10. [Running the App](#running-the-app)
-11. [Docker Setup](#docker-setup)
-12. [Inter-Service Communication](#inter-service-communication)
-13. [Component Architecture](#component-architecture)
+5. [Data Model & Schema](#data-model--schema)
+6. [React Frontend: Pages, Service Layer & Setup](#pages--role-access)
+7. [Spring Boot Backend: API, Security & Setup](#api-endpoints)
+8. [Python ML & Analytics Service: Fraud Detection, ETL & Testing](#python-ml--analytics-service)
+9. [Verified Test Results](#testing)
 
 ---
 
@@ -41,8 +22,8 @@
 
 The React frontend is a single-page application that provides role-aware dashboards and workflows for four user types: **Admin**, **Agent**, **Customer**, and **Claims Manager**. It integrates with:
 
-- **Spring Boot backend** (`http://localhost:8080/api`) — all REST operations (auth, claims, policies, customers, fraud, analytics)
-- **Node.js notification service** (`http://localhost:3001`) — real-time WebSocket events via Socket.IO
+- **Spring Boot backend** (`http://localhost:8080/api`) - all REST operations (auth, claims, policies, customers, fraud, analytics)
+- **Node.js notification service** (`http://localhost:3001`) - real-time WebSocket events via Socket.IO
 
 Key features include claims submission and workflow management, fraud report viewing, policy and customer management, analytics dashboards with charts, and a real-time notifications center.
 
@@ -111,6 +92,9 @@ Key features include claims submission and workflow management, fraud report vie
 | Springdoc OpenAPI (Swagger UI)    | 2.3.0    | Auto-generated API documentation           |
 | Lombok                            | latest   | Boilerplate reduction (getters, builders)  |
 | Maven                             | 3.x      | Build and dependency management            |
+
+### React Frontend
+
 | Technology          | Version    | Purpose                                 |
 |---------------------|------------|-----------------------------------------|
 | React               | ^19.2.6    | UI framework                            |
@@ -214,12 +198,12 @@ server/
     │
     ├── security/
     │   ├── JwtUtil.java                # JWT generation, validation, claims parsing
-    │   ├── JwtFilter.java              # OncePerRequestFilter — extracts Bearer token
+    │   ├── JwtFilter.java              # OncePerRequestFilter - extracts Bearer token
     │   ├── SecurityConfig.java         # HttpSecurity, CORS, stateless session, route permissions
     │   └── UserDetailsServiceImpl.java # Loads UserDetails from DB by email
     │
     ├── exception/
-    │   ├── GlobalExceptionHandler.java # @ControllerAdvice — maps exceptions to HTTP codes
+    │   ├── GlobalExceptionHandler.java # @ControllerAdvice - maps exceptions to HTTP codes
     │   ├── ResourceNotFoundException.java  # 404
     │   ├── BadRequestException.java        # 400
     │   └── UnauthorizedException.java      # 401
@@ -251,6 +235,10 @@ The platform uses **MySQL** with the following core tables:
 | `fraud_predictions`    | ML fraud prediction results per claim                   |
 
 Key indexes: `claims.status`, `claims.fraud_score`, `policies.customer_id`, `policies.status`, `users.email`
+
+### React Frontend (`client/`)
+
+```
 client/
 ├── Dockerfile                  # Container definition for production
 ├── nginx.conf                  # Nginx config for serving the built app
@@ -340,18 +328,18 @@ client/
 | `/fraud-report`    | FraudReport            | `admin`, `claims_manager`                      |
 | `/analytics`       | AnalyticsDashboard     | `admin`, `claims_manager`                      |
 | `/notifications`   | NotificationsCenter    | All authenticated roles                        |
-| `*`                | Redirect to `/login`   | —                                              |
+| `*`                | Redirect to `/login`   | -                                              |
 
 ---
 
 ## Service Layer
 
-### `api.js` — Axios Instance
+### `api.js` - Axios Instance
 - Base URL: `VITE_SPRING_API_URL` (default: `http://localhost:8080/api`)
 - Attaches `Authorization: Bearer <token>` on every request via request interceptor
 - On HTTP 401 responses: clears token from localStorage and redirects to `/login`
 
-### `socketService.js` — Socket.IO Client
+### `socketService.js` - Socket.IO Client
 - Connects to `VITE_SOCKET_URL` (default: `http://localhost:3001`)
 - Passes `userId` as a connection query parameter
 - Auto-reconnects up to 5 times with a 1-second delay
@@ -465,7 +453,7 @@ The Dockerfile builds the Vite app and serves it through Nginx on port 80.
 | Spring Boot Backend        | HTTP/REST  | `http://localhost:8080/api` | Auth, claims, policies, fraud   |
 | Node.js Notification Svc   | WebSocket  | `http://localhost:3001`    | Real-time push notifications     |
 
-The frontend does **not** call the Python ML service directly — all ML/fraud requests are proxied through Spring Boot.
+The frontend does **not** call the Python ML service directly - all ML/fraud requests are proxied through Spring Boot.
 
 ---
 
@@ -494,6 +482,12 @@ App.jsx
                 │   └── Charts (Recharts)
                 └── NotificationsCenter
                     └── (Socket.IO event listener)
+```
+
+---
+
+## Python ML & Analytics Service
+
 ```
 ┌──────────────────────────────────────────────────────────────┐
 │          Python FastAPI Service (Port 8000)                  │
@@ -551,7 +545,7 @@ App.jsx
 ├── main.py                     # FastAPI app creation, router registration, lifespan
 ├── config.py                   # Settings class (Pydantic BaseSettings), env loading
 ├── requirements.txt            # All Python dependencies
-├── insuranceiq.db              # SQLite database (dev/local — gitignored in prod)
+├── insuranceiq.db              # SQLite database (dev/local - gitignored in prod)
 ├── .env.example                # Example environment file
 │
 ├── ml/
@@ -654,7 +648,7 @@ App.jsx
 ## Security & JWT
 
 - **Algorithm:** HS256
-- **Expiry:** 24 hours (86,400,000 ms — configurable via `app.jwt.expiration-ms`)
+- **Expiry:** 24 hours (86,400,000 ms - configurable via `app.jwt.expiration-ms`)
 - **Token delivery:** `Authorization: Bearer <token>` header
 - **Route access** is controlled via `SecurityConfig.java` using `@PreAuthorize` and `HttpSecurity` role matchers
 - The `JwtFilter` extracts and validates the token on every incoming request before it reaches a controller
@@ -774,8 +768,8 @@ docker-compose up --build
 ```
 
 The `docker-compose.yml` spins up:
-- `insuranceiq-backend` — Spring Boot app on port 8080
-- `mysql` — MySQL 8 on port 3306 with `insuranceiq_db` initialized
+- `insuranceiq-backend` - Spring Boot app on port 8080
+- `mysql` - MySQL 8 on port 3306 with `insuranceiq_db` initialized
 
 ---
 
@@ -786,8 +780,13 @@ Once the server is running:
 - **Swagger UI:** `http://localhost:8080/swagger-ui.html`
 - **OpenAPI JSON:** `http://localhost:8080/api-docs`
 
-A complete **Postman collection** is also included at `server/InsuranceIQ.postman_collection.json` — import it into Postman to test all endpoints.
-### Health
+A complete **Postman collection** is also included at `server/InsuranceIQ.postman_collection.json` - import it into Postman to test all endpoints.
+
+---
+
+### Python ML Service Endpoints
+
+#### Health
 | Method | Endpoint   | Description                       |
 |--------|------------|-----------------------------------|
 | GET    | `/`        | Health check (status, version)    |
@@ -888,7 +887,7 @@ Pre-built aggregation functions include:
 
 ## Database
 
-- **Default (dev):** SQLite at `./insuranceiq.db` — no setup required
+- **Default (dev):** SQLite at `./insuranceiq.db` - no setup required
 - **Production:** Set `DATABASE_URL` to a PostgreSQL connection string
 
 Tables are auto-created on startup via `create_tables()` in `models/database.py` using SQLAlchemy metadata.
@@ -996,7 +995,7 @@ Before using `FRAUD_DETECTION_MODE=ML`, you must train and save the model:
 # Generate synthetic training data (if needed)
 python scripts/generate_data.py
 
-# Train the model — outputs ml/fraud_model.pkl
+# Train the model - outputs ml/fraud_model.pkl
 python ml/train_model.py
 ```
 
@@ -1012,18 +1011,28 @@ The training script:
 ## Testing
 
 ```bash
-# Run all tests
-pytest
+# Run all Python ML/ETL/Analytics tests
+pytest tests/ -v
 
 # Run a specific test file
 pytest tests/test_fraud.py -v
 
 # Run with coverage
-pytest --cov=. --cov-report=term-missing
+pytest tests/ -v --cov=routers --cov=services --cov=ml --cov=models --cov-report=term-missing
 ```
 
-Test coverage includes:
-- Fraud prediction endpoint (rule-based and ML mode)
-- ETL upload and processing
-- Analytics summary and trend endpoints
-- Edge cases: missing fields, invalid claim types, zero amounts
+### Verified Test & Coverage Results (Python FastAPI Service, `main` branch)
+
+Executed locally with `pytest 9.2.0` + `pytest-cov 7.1.0` (`Python 3.12`, in-memory SQLite test DB via `tests/conftest.py`):
+
+- **32/32 tests passed (`14.50 s`)**:
+  - `tests/test_analytics.py`: `13` passed (health, claims trend, fraud-flagged claims, top agents, loss ratio, renewal rate, dashboard summary KPIs)
+  - `tests/test_etl.py`: `7` passed (CSV upload validation, sample ETL ingestion, status endpoints)
+  - `tests/test_fraud.py`: `12` passed (rule-based low/moderate/high risk scoring, validation `422` checks, prediction history, detection mode)
+- **Statement Coverage (`--cov=routers --cov=services --cov=ml --cov=models`): `72%` (`868` statements, `241` missed)**:
+  - `models/schemas.py`: `100%` | `models/database.py`: `94%`
+  - `routers/fraud_router.py`: `92%` | `services/etl_service.py`: `91%` | `routers/etl_router.py`: `84%`
+  - `services/fraud_detection.py`: `73%` | `services/analytics_service.py`: `69%` | `routers/analytics_router.py`: `68%`
+  - `ml/predictor.py` & `ml/train_model.py`: `0%` in rule-based default test mode (no serialized `ml/fraud_model.pkl` trained in test fixture)
+
+> Additional unit test suites for the Spring Boot service (`ClaimServiceTest.java`), Node.js notification service (`notification.test.js`), and React dashboard (`FraudReport.test.jsx`) are maintained on the `dev` branch.

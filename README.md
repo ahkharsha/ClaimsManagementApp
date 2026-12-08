@@ -388,7 +388,7 @@ For cloud/production deployment, replace with EC2 instance URLs or load balancer
 
 ```bash
 # 1. Clone the repo and switch to the frontend branch
-git clone https://github.com/Neel-Asher/ClaimsManagementApp.git
+git clone https://github.com/ahkharsha/ClaimsManagementApp.git
 cd ClaimsManagementApp
 git checkout dev-react-frontend
 
@@ -721,7 +721,7 @@ springdoc.api-docs.path=/api-docs
 
 ```bash
 # 1. Clone and switch to the backend branch
-git clone https://github.com/Neel-Asher/ClaimsManagementApp.git
+git clone https://github.com/ahkharsha/ClaimsManagementApp.git
 cd ClaimsManagementApp
 git checkout dev-spring-backend
 
@@ -949,7 +949,7 @@ CORS_ORIGINS=http://localhost:3000,http://localhost:8080,http://localhost:5173
 
 ```bash
 # 1. Clone and switch to the branch
-git clone https://github.com/Neel-Asher/ClaimsManagementApp.git
+git clone https://github.com/ahkharsha/ClaimsManagementApp.git
 cd ClaimsManagementApp
 git checkout dev-python-ml-service
 
